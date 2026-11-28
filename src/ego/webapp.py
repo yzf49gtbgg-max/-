@@ -1,11 +1,13 @@
 from __future__ import annotations
 
 import json
+from dataclasses import asdict
 import os
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from typing import Any
 from urllib.parse import urlparse
 
+from .autonomy import AutonomyLimits, HybridAutonomy
 from .config import Settings
 from .conversation import ConversationEngine
 from .core import CognitiveCore
@@ -19,6 +21,7 @@ class EgoService:
     def __init__(self, core: CognitiveCore, provider: Any = None, deployment: str = "private"):
         self.core, self.provider, self.deployment = core, provider, deployment
         self.identity = IdentityModel(core.memory)
+        self.autonomy = HybridAutonomy(core, AutonomyLimits())
 
     def state(self) -> dict[str, Any]:
         return {"deployment": self.deployment, "events": self.core.memory.recent_events(30),
@@ -39,6 +42,9 @@ class EgoService:
 
     def set_identity(self, field: str, value: str) -> None:
         self.identity.set_field(field, value)
+
+    def run_cycle(self) -> dict[str, Any]:
+        return asdict(self.autonomy.run_cycle())
 
 
 PAGE = r"""<!doctype html>
@@ -71,6 +77,7 @@ async function refresh(){try{const s=await api('/api/state');$('meta').textConte
 $('send').onclick=async()=>{const m=$('message').value.trim();if(!m)return;message('You',m);$('message').value='';try{const r=await api('/api/chat',{message:m});message('EGO',r.reply);$('status').textContent=''}catch(e){$('status').textContent=e.message}};
 $('saveEvent').onclick=async()=>{try{await api('/api/event',{content:$('event').value});$('event').value='';$('status').textContent='تم حفظ الملاحظة';await refresh()}catch(e){$('status').textContent=e.message}};
 $('saveGoal').onclick=async()=>{try{const r=await api('/api/goals',{title:$('goalTitle').value,rationale:$('goalWhy').value});$('status').textContent='تم حفظ الاقتراح: '+r.title;$('goalTitle').value='';$('goalWhy').value='';await refresh()}catch(e){$('status').textContent=e.message}};
+$('cycle').onclick=async()=>{try{const r=await api('/api/cycle',{});$('status').textContent=r.summary;await refresh()}catch(e){$('status').textContent=e.message}};
 $('refresh').onclick=refresh;refresh();
 </script></body></html>"""
 
@@ -135,6 +142,8 @@ def make_handler(service: EgoService, token: str | None):
                 elif path == "/api/identity":
                     service.set_identity(str(body.get("field", "")), str(body.get("value", "")))
                     self._json(200, {"saved": True})
+                elif path == "/api/cycle":
+                    self._json(200, service.run_cycle())
                 else:
                     self._json(404, {"error": "Not found"})
             except NoLanguageModelConfigured as exc:
