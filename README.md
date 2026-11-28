@@ -49,6 +49,10 @@ EGO_DEPLOYMENT=public ego memory
 
 The default databases are isolated at `.ego/private/ego.sqlite3` and `.ego/public/ego.sqlite3`. Set `EGO_DATA_ROOT` to change their shared parent directory. Keep credentials and access controls separate as well.
 
+## Mobile web interface
+
+Run `ego serve` and open `http://127.0.0.1:8765`. The responsive interface is Arabic-first and supports chat, observations, goal proposals, and inspection of memory and identity. Remote binding requires `EGO_WEB_TOKEN`; put it behind HTTPS. See [docs/RUNBOOK.md](docs/RUNBOOK.md).
+
 ## Connect a language model
 
 The adapter uses an OpenAI-compatible `/chat/completions` endpoint. Set these environment variables in the environment that runs EGO:
