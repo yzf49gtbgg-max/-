@@ -7,7 +7,7 @@ from typing import Any
 from urllib.parse import urlparse
 
 from .config import Settings
-from .conversation import ConversationEngine
+from .conversation import المحادثةEngine
 from .core import CognitiveCore
 from .identity import IdentityModel
 from .memory import MemoryStore
@@ -42,7 +42,7 @@ class EgoService:
 
 
 PAGE = r"""<!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#111318"><title>PROJECT ?¿</title>
 <style>
 :root{color-scheme:dark;font-family:system-ui;background:#111318;color:#edf0f5}
@@ -57,20 +57,20 @@ h2{font-size:15px;margin:0 0 10px}pre{white-space:pre-wrap;overflow-wrap:anywher
 #status{min-height:20px;color:#b9c7dc;font-size:13px}
 </style></head><body><header><div class="wrap" style="padding:0"><h1>PROJECT ?¿</h1><small id="meta">Loading</small></div></header>
 <main class="wrap">
-<section class="panel"><h2>Connection token</h2><input id="token" type="password" autocomplete="off" placeholder="Remote access token, if required"><p class="muted">The token stays in this page and is not saved.</p></section>
-<section class="panel"><h2>Conversation</h2><div id="messages"></div><textarea id="message" placeholder="Write a message..."></textarea><button id="send">Send message</button><p id="status"></p></section>
-<section class="panel"><h2>New observation</h2><textarea id="event" placeholder="Store an observation"></textarea><button id="saveEvent">Save observation</button></section>
-<section class="panel"><h2>Propose a goal</h2><input id="goalTitle" placeholder="Goal title"><textarea id="goalWhy" placeholder="Why might this goal matter?"></textarea><button id="saveGoal">Save proposal</button><p class="muted">Proposals are stored only, never executed automatically.</p></section>
-<section class="panel"><h2>Memory and identity</h2><button id="refresh">Refresh state</button><pre id="state">Loading…</pre></section>
+<section class="panel"><h2>رمز الاتصال</h2><input id="token" type="password" autocomplete="off" placeholder="رمز الوصول للخادم البعيد إن طُلب"><p class="muted">يبقى الرمز في الصفحة ولا يتم حفظه.</p></section>
+<section class="panel"><h2>Conversation</h2><div id="messages"></div><textarea id="message" placeholder="اكتب رسالة..."></textarea><button id="send">إرسال</button><p id="status"></p></section>
+<section class="panel"><h2>ملاحظة جديدة</h2><textarea id="event" placeholder="اكتب ملاحظة لحفظها"></textarea><button id="saveEvent">حفظ الملاحظة</button></section>
+<section class="panel"><h2>اقتراح هدف</h2><input id="goalTitle" placeholder="عنوان الهدف"><textarea id="goalWhy" placeholder="لماذا قد يكون هذا الهدف مهمًا؟"></textarea><button id="saveGoal">حفظ الاقتراح</button><p class="muted">تُحفظ الاقتراحات فقط ولا تُنفذ تلقائيًا.</p></section>
+<section class="panel"><h2>الذاكرة والهوية</h2><button id="refresh">تحديث البيانات</button><pre id="state">جارٍ التحميل…</pre></section>
 </main>
 <script>
 const $=id=>document.getElementById(id), headers=()=>({'Content-Type':'application/json','Authorization':'Bearer '+$('token').value});
 async function api(path,body){const r=await fetch(path,{method:body?'POST':'GET',headers:headers(),body:body?JSON.stringify(body):undefined});const d=await r.json();if(!r.ok)throw Error(d.error||('HTTP '+r.status));return d}
-function message(role,text){const n=document.createElement('div');n.className='msg '+(role==='You'?'user':'');n.textContent=role+': '+text;$('messages').appendChild(n);$('messages').scrollTop=$('messages').scrollHeight}
-async function refresh(){try{const s=await api('/api/state');$('meta').textContent=s.deployment.toUpperCase()+' · '+(s.chat_enabled?'model connected':'memory mode · model not configured');$('state').textContent=JSON.stringify({identity:s.identity,goals:s.goals,notes:s.notes,events:s.events},null,2)}catch(e){$('status').textContent=e.message}}
+function message(role,text){const n=document.createElement('div');n.className='msg '+(role==='You'?'user':'');n.textContent=(role==='You'?'أنت':role)+': '+text;$('messages').appendChild(n);$('messages').scrollTop=$('messages').scrollHeight}
+async function refresh(){try{const s=await api('/api/state');$('meta').textContent=s.deployment.toUpperCase()+' · '+(s.chat_enabled?'النموذج متصل':'وضع الذاكرة · لم يتم إعداد نموذج لغوي');$('state').textContent=JSON.stringify({identity:s.identity,goals:s.goals,notes:s.notes,events:s.events},null,2)}catch(e){$('status').textContent=e.message}}
 $('send').onclick=async()=>{const m=$('message').value.trim();if(!m)return;message('You',m);$('message').value='';try{const r=await api('/api/chat',{message:m});message('EGO',r.reply);$('status').textContent=''}catch(e){$('status').textContent=e.message}};
-$('saveEvent').onclick=async()=>{try{await api('/api/event',{content:$('event').value});$('event').value='';$('status').textContent='Observation saved';await refresh()}catch(e){$('status').textContent=e.message}};
-$('saveGoal').onclick=async()=>{try{const r=await api('/api/goals',{title:$('goalTitle').value,rationale:$('goalWhy').value});$('status').textContent='Proposal saved: '+r.title;$('goalTitle').value='';$('goalWhy').value='';await refresh()}catch(e){$('status').textContent=e.message}};
+$('saveEvent').onclick=async()=>{try{await api('/api/event',{content:$('event').value});$('event').value='';$('status').textContent='تم حفظ الملاحظة';await refresh()}catch(e){$('status').textContent=e.message}};
+$('saveGoal').onclick=async()=>{try{const r=await api('/api/goals',{title:$('goalTitle').value,rationale:$('goalWhy').value});$('status').textContent='تم حفظ الاقتراح: '+r.title;$('goalTitle').value='';$('goalWhy').value='';await refresh()}catch(e){$('status').textContent=e.message}};
 $('refresh').onclick=refresh;refresh();
 </script></body></html>"""
 
