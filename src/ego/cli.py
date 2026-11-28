@@ -10,6 +10,8 @@ from .conversation import ConversationEngine
 from .core import CognitiveCore
 from .memory import MemoryStore
 from .models import Event
+from .identity import IdentityModel
+from .webapp import serve
 from .providers import OpenAICompatibleLanguageModel
 
 
@@ -29,6 +31,11 @@ def build_parser() -> argparse.ArgumentParser:
     identity.add_argument("value")
     chat = sub.add_parser("chat", help="chat through the configured model provider")
     chat.add_argument("message")
+    web = sub.add_parser("serve", help="start the mobile-friendly web interface")
+    web.add_argument("--host", default="127.0.0.1")
+    web.add_argument("--port", type=int, default=8765)
+    leave = sub.add_parser("leave-identity-undecided", help="clear an identity field")
+    leave.add_argument("field")
     return parser
 
 
@@ -64,8 +71,13 @@ def main() -> None:
     elif args.command == "identity":
         print(json.dumps(core.self_model(), ensure_ascii=False, indent=2))
     elif args.command == "set-identity":
-        store.set_self_field(args.field, args.value)
+        IdentityModel(store).set_field(args.field, args.value)
         print(f"Saved identity field: {args.field}")
+    elif args.command == "leave-identity-undecided":
+        IdentityModel(store).leave_undecided(args.field)
+        print(f"Left identity field undecided: {args.field}")
+    elif args.command == "serve":
+        serve(args.host, args.port)
     elif args.command == "chat":
         provider = OpenAICompatibleLanguageModel.from_env()
         print(ConversationEngine(core, provider).reply(args.message))
