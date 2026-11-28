@@ -1,0 +1,13 @@
+services:
+  - type: web
+    name: project-ego-private-demo
+    runtime: python
+    plan: free
+    buildCommand: pip install .
+    startCommand: ego serve --host 0.0.0.0 --port $PORT
+    healthCheckPath: /healthz
+    envVars:
+      - key: EGO_DEPLOYMENT
+        value: private
+      - key: EGO_WEB_TOKEN
+        generateValue: true
