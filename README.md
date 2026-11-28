@@ -1,48 +1,78 @@
 # PROJECT ?¿
 
-An experimental autonomous AI cognitive architecture.
+An experimental cognitive architecture with persistent memory, a replaceable language-model interface, and bounded hybrid autonomy.
 
-> The system models identity, memory, goals, attention, reflection, and bounded hybrid autonomy. These mechanisms do not establish or claim phenomenal consciousness.
+> This software models identity, memory, goals and reflection. It does not establish or claim phenomenal consciousness.
 
-## Current status
+## Implemented foundation
 
-**Foundation v0.1** — first executable cognitive core.
-
-Included:
-- Persistent SQLite memory for notes, events, and goals
-- Self-model with no preselected personal identity
-- Event-driven processing and explicit cognitive cycles
-- Hybrid autonomy through bounded, manually invoked cycles
-- Goal proposals requiring approval before execution
-- Tests for memory and core behavior
-
-Not included yet: an LLM provider, always-on service, public user access, 3D world, or a claim of real consciousness.
+- SQLite persistence for events, notes, goals and a self-model.
+- Identity fields start undecided and can be populated without a predefined persona.
+- Bounded cognitive cycles and event-driven memory processing.
+- Separate PRIVATE and PUBLIC database namespaces.
+- CLI for events, cycles, memory inspection, identity and goal proposals.
+- Conversation engine with a pluggable OpenAI-compatible chat-completions adapter.
+- Mock provider for offline tests.
+- GitHub Actions test workflow.
 
 ## Quick start
 
 Requires Python 3.11+.
 
 ```bash
-python -m venv .venv
-source .venv/bin/activate
-pip install -e ".[dev]"
-python -m ego
+python -m pip install -e ".[dev]"
+ego --help
 pytest
 ```
 
-The default database is `.ego/ego.sqlite3`. Set `EGO_DATA_DIR` to choose another location.
+## Basic use
 
-## Safety and privacy
+```bash
+ego event "A new observation"
+ego cycle
+ego notes
+ego propose-goal "Explore an idea" "It may be useful"
+ego goals
+ego identity
+```
 
-- Never commit API keys, private memories, database files, or personal data.
-- This public repository contains source code only.
-- Private and public deployments must use separate databases, data directories, credentials, and access controls.
-- Autonomy is bounded: this version records observations and proposes goals, but cannot access accounts, contact people, execute arbitrary commands, or modify its own code.
+A goal is only proposed and stored. It is not automatically executed.
 
-## Principles
+## PRIVATE and PUBLIC
 
-1. Identity is not pre-filled; fields may remain undecided.
-2. Memory is persistent and inspectable.
-3. Goals are proposals until approved by a trusted operator.
-4. Every autonomous cycle has resource and action boundaries.
-5. Language models are replaceable adapters, not the source of identity or memory.
+The default deployment is PRIVATE. Choose the namespace with `EGO_DEPLOYMENT`:
+
+```bash
+EGO_DEPLOYMENT=private ego memory
+EGO_DEPLOYMENT=public ego memory
+```
+
+The default databases are isolated at `.ego/private/ego.sqlite3` and `.ego/public/ego.sqlite3`. Set `EGO_DATA_ROOT` to change their shared parent directory. Keep credentials and access controls separate as well.
+
+## Connect a language model
+
+The adapter uses an OpenAI-compatible `/chat/completions` endpoint. Set these environment variables in the environment that runs EGO:
+
+- `EGO_LLM_BASE_URL`
+- `EGO_LLM_MODEL`
+- `EGO_LLM_API_KEY`
+
+Then:
+
+```bash
+ego chat "Hello"
+```
+
+The API key is read from the environment and is not stored in the repository or memory. A provider may charge for API usage; no paid provider is assumed to be free. Without provider settings, local memory and cognitive-cycle commands still work.
+
+See [docs/RUNBOOK.md](docs/RUNBOOK.md) for operating instructions.
+
+## Not implemented in this foundation
+
+- Always-on hosted service or scheduler.
+- Public multi-user website, authentication or account management.
+- 3D avatar, voice, or virtual room.
+- Autonomous external actions or self-modifying source code.
+- Any scientifically validated form of machine consciousness.
+
+The hybrid autonomy layer is deliberately bounded and invoked by a host or operator. This repository is source code, not a deployed mobile app.
