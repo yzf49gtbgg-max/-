@@ -58,7 +58,7 @@ h2{font-size:15px;margin:0 0 10px}pre{white-space:pre-wrap;overflow-wrap:anywher
 </style></head><body><header><div class="wrap" style="padding:0"><h1>PROJECT ?¿</h1><small id="meta">Loading</small></div></header>
 <main class="wrap">
 <section class="panel"><h2>رمز الاتصال</h2><input id="token" type="password" autocomplete="off" placeholder="رمز الوصول للخادم البعيد إن طُلب"><p class="muted">يبقى الرمز في الصفحة ولا يتم حفظه.</p></section>
-<section class="panel"><h2>Conversation</h2><div id="messages"></div><textarea id="message" placeholder="اكتب رسالة..."></textarea><button id="send">إرسال</button><p id="status"></p></section>
+<section class="panel"><h2>المحادثة</h2><div id="messages"></div><textarea id="message" placeholder="اكتب رسالة..."></textarea><button id="send">إرسال</button><p id="status"></p></section>
 <section class="panel"><h2>ملاحظة جديدة</h2><textarea id="event" placeholder="اكتب ملاحظة لحفظها"></textarea><button id="saveEvent">حفظ الملاحظة</button></section>
 <section class="panel"><h2>اقتراح هدف</h2><input id="goalTitle" placeholder="عنوان الهدف"><textarea id="goalWhy" placeholder="لماذا قد يكون هذا الهدف مهمًا؟"></textarea><button id="saveGoal">حفظ الاقتراح</button><p class="muted">تُحفظ الاقتراحات فقط ولا تُنفذ تلقائيًا.</p></section>
 <section class="panel"><h2>الذاكرة والهوية</h2><button id="refresh">تحديث البيانات</button><pre id="state">جارٍ التحميل…</pre></section>
