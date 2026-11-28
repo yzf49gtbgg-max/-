@@ -22,6 +22,9 @@ def test_service_persists_observations_goals_and_identity(tmp_path: Path):
     assert state["events"][0]["content"] == "A web observation"
     assert state["goals"][0]["id"] == goal["id"]
     assert state["identity"]["name"] == "Undecided"
+    cycle = service.run_cycle()
+    assert cycle["events_processed"] == 1
+    assert cycle["notes_created"] == 1
 
 
 def test_web_api_requires_token(tmp_path: Path):
