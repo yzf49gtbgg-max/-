@@ -10,7 +10,7 @@ from .models import Event, Goal
 
 
 class MemoryStore:
-    """Small persistent store. Private data stays outside the source repository."""
+    """Persistent SQLite memory with idempotent event-to-note processing."""
 
     def __init__(self, path: str | Path | None = None) -> None:
         if path is None:
@@ -18,7 +18,8 @@ class MemoryStore:
             root.mkdir(parents=True, exist_ok=True)
             path = root / "ego.sqlite3"
         self.path = str(path)
-        Path(self.path).parent.mkdir(parents=True, exist_ok=True)
+        if self.path != ":memory:":
+            Path(self.path).parent.mkdir(parents=True, exist_ok=True)
         self._initialize()
 
     def _connect(self) -> sqlite3.Connection:
@@ -36,6 +37,11 @@ class MemoryStore:
                 CREATE TABLE IF NOT EXISTS notes (
                     id INTEGER PRIMARY KEY AUTOINCREMENT, content TEXT NOT NULL,
                     source_event_id TEXT, created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
+                );
+                CREATE TABLE IF NOT EXISTS processed_events (
+                    event_id TEXT PRIMARY KEY,
+                    processed_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
+                    FOREIGN KEY(event_id) REFERENCES events(id)
                 );
                 CREATE TABLE IF NOT EXISTS goals (
                     id TEXT PRIMARY KEY, title TEXT NOT NULL, rationale TEXT NOT NULL,
@@ -61,6 +67,29 @@ class MemoryStore:
                 "SELECT * FROM events ORDER BY created_at DESC LIMIT ?", (limit,)
             ).fetchall()
         return [dict(row) for row in rows]
+
+    def process_pending_events(self, limit: int = 20) -> tuple[int, int]:
+        """Create notes once per eligible event; return (processed, notes_created)."""
+        eligible = ("observation", "reflection", "user_message")
+        placeholders = ",".join("?" for _ in eligible)
+        with self._connect() as db:
+            rows = db.execute(
+                f"""SELECT e.* FROM events e
+                    LEFT JOIN processed_events p ON p.event_id=e.id
+                    WHERE p.event_id IS NULL AND e.kind IN ({placeholders})
+                    ORDER BY e.created_at ASC LIMIT ?""",
+                (*eligible, limit),
+            ).fetchall()
+            for event in rows:
+                db.execute(
+                    "INSERT INTO notes(content, source_event_id) VALUES (?, ?)",
+                    (f"[{event['kind']}] {event['content']}", event["id"]),
+                )
+                db.execute(
+                    "INSERT INTO processed_events(event_id) VALUES (?)",
+                    (event["id"],),
+                )
+            return len(rows), len(rows)
 
     def add_note(self, content: str, source_event_id: str | None = None) -> None:
         with self._connect() as db:
