@@ -49,3 +49,16 @@ Then run `ego chat "Hello"`. Never commit secrets or paste them into source file
 ## Current boundaries
 
 This is a bounded software architecture, not evidence of consciousness. No always-on scheduler, external account access, self-modifying code, public hosted service, 3D avatar, or virtual room is included in this release.
+
+
+## Mobile-friendly web interface
+
+Start locally with `ego serve` and open `http://127.0.0.1:8765` in a browser on the same device. The interface supports conversation when a model is configured, observations, goal proposals, and viewing memory and identity.
+
+For a remote host, bind explicitly and set a long random token in the host environment:
+
+```bash
+EGO_WEB_TOKEN=<long-random-secret> ego serve --host 0.0.0.0 --port 8765
+```
+
+Enter that token in the web page. Expose the server only behind HTTPS at the hosting proxy and keep the token private. PRIVATE and PUBLIC continue to use separate database paths. This server is not an iOS app and is not hosted by this repository.
