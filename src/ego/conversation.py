@@ -22,6 +22,8 @@ class ConversationEngine:
         if not message:
             raise ValueError("Message cannot be empty.")
         self.core.perceive(Event(kind="user_message", content=message, source="user"))
+        # Consolidate pending conversation events before retrieving relevant notes.
+        self.core.process_cycle(event_limit=20)
         notes = self.core.memory.list_notes(limit=12)
         memory_context = "\n".join(f"- {row['content']}" for row in reversed(notes))
         prompt = (
