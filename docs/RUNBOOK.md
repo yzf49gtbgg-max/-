@@ -66,10 +66,11 @@ Enter that token in the web page. Expose the server only behind HTTPS at the hos
 
 ## Deploy a temporary mobile demo on Render
 
-1. Sign in to Render and choose **New → Web Service**.
-2. Choose **Public Git Repository** and enter `https://github.com/yzf49gtbgg-max/-`.
-3. Apply the configuration from `render.yaml` and select the **Free** plan.
-4. In the service Environment page, reveal the generated `EGO_WEB_TOKEN` and copy it privately.
-5. Open the generated `onrender.com` URL on the iPhone and enter that token in the access field.
+1. Open the Render Dashboard and sign in.
+2. Choose **New → Blueprint**.
+3. Connect the GitHub repository `yzf49gtbgg-max/-` and select branch `main`.
+4. Review the service described by `render.yaml`, then choose **Deploy Blueprint**.
+5. After deployment, open the service's Environment page and reveal the generated `EGO_WEB_TOKEN`. Copy it privately.
+6. Open the generated `onrender.com` URL on the iPhone and enter that token in the access field.
 
 **Important data warning:** Render's free web service has an ephemeral filesystem. Its local SQLite database can be lost when the service sleeps, restarts, or redeploys. Use this deployment only to test the interface. Do not put important private memories into it. A persistent database integration is required before treating this as the permanent PRIVATE instance. Free services also sleep after 15 minutes without incoming traffic and may take about a minute to wake.
