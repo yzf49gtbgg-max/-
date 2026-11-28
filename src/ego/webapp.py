@@ -67,6 +67,7 @@ h2{font-size:15px;margin:0 0 10px}pre{white-space:pre-wrap;overflow-wrap:anywher
 <section class="panel"><h2>المحادثة</h2><div id="messages"></div><textarea id="message" placeholder="اكتب رسالة..."></textarea><button id="send">إرسال</button><p id="status"></p></section>
 <section class="panel"><h2>ملاحظة جديدة</h2><textarea id="event" placeholder="اكتب ملاحظة لحفظها"></textarea><button id="saveEvent">حفظ الملاحظة</button></section>
 <section class="panel"><h2>اقتراح هدف</h2><input id="goalTitle" placeholder="عنوان الهدف"><textarea id="goalWhy" placeholder="لماذا قد يكون هذا الهدف مهمًا؟"></textarea><button id="saveGoal">حفظ الاقتراح</button><p class="muted">تُحفظ الاقتراحات فقط ولا تُنفذ تلقائيًا.</p></section>
+<section class="panel"><h2>الدورة المعرفية</h2><button id="cycle">تشغيل دورة معرفية</button></section>
 <section class="panel"><h2>الذاكرة والهوية</h2><button id="refresh">تحديث البيانات</button><pre id="state">جارٍ التحميل…</pre></section>
 </main>
 <script>
@@ -109,12 +110,18 @@ def make_handler(service: EgoService, token: str | None):
 
         def do_GET(self):
             path = urlparse(self.path).path
+            if path == "/healthz":
+                self._json(200, {"status": "ok"})
+                return
             if path == "/":
                 data = PAGE.encode("utf-8")
                 self.send_response(200)
                 self.send_header("Content-Type", "text/html; charset=utf-8")
                 self.send_header("Content-Length", str(len(data)))
                 self.send_header("X-Content-Type-Options", "nosniff")
+                self.send_header("Content-Security-Policy", "default-src 'self'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; connect-src 'self'; object-src 'none'; base-uri 'none'; frame-ancestors 'none'")
+                self.send_header("Referrer-Policy", "no-referrer")
+                self.send_header("Cache-Control", "no-store")
                 self.end_headers()
                 self.wfile.write(data)
                 return
@@ -164,14 +171,16 @@ def serve(host: str = "127.0.0.1", port: int = 8765) -> None:
     settings.data_dir.mkdir(parents=True, exist_ok=True)
     remote = host not in {"127.0.0.1", "localhost", "::1"}
     token = os.getenv("EGO_WEB_TOKEN", "").strip() or None
-    if remote and not token:
-        raise RuntimeError("Remote binding requires EGO_WEB_TOKEN. Do not expose the server without authentication.")
+    if remote and (not token or len(token) < 32):
+        raise RuntimeError("Remote binding requires EGO_WEB_TOKEN with at least 32 characters.")
     provider = None
     try:
         provider = OpenAICompatibleLanguageModel.from_env()
     except NoLanguageModelConfigured:
         pass
     service = EgoService(CognitiveCore(MemoryStore(settings.database_path)), provider, settings.deployment)
+    if port == 8765 and os.getenv("PORT"):
+        port = int(os.environ["PORT"])
     server = ThreadingHTTPServer((host, port), make_handler(service, token))
     print(f"EGO {settings.deployment.upper()} web UI listening on http://{host}:{port}")
     try:
