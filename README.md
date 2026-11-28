@@ -51,7 +51,7 @@ The default databases are isolated at `.ego/private/ego.sqlite3` and `.ego/publi
 
 ## Mobile web interface
 
-Run `ego serve` and open `http://127.0.0.1:8765`. The responsive interface is Arabic-first and supports chat, observations, goal proposals, cognitive cycles, and inspection of memory and identity. Remote binding requires a strong `EGO_WEB_TOKEN`; put it behind HTTPS. A Render demo blueprint is included in `render.yaml`. **Render's free filesystem is temporary, so its SQLite memory can be lost on sleep/restart/redeploy. Do not use that free demo for important private memories.** See [docs/RUNBOOK.md](docs/RUNBOOK.md).
+Run `ego serve` and open `http://127.0.0.1:8765`. The responsive interface is Arabic-first and supports chat, observations, goal proposals, cognitive cycles, and inspection of memory and identity. Remote binding requires a strong `EGO_WEB_TOKEN`; put it behind HTTPS. A Streamlit Community Cloud entry point is included in `streamlit_app.py` with dependencies in `requirements.txt`. Deploy by choosing this repository and setting the main file path to `streamlit_app.py`. **The free hosted filesystem is not durable; SQLite memory may be lost after a restart or redeploy. Do not use the demo for important private memories.** The older Render blueprint remains available as an alternative. See [docs/RUNBOOK.md](docs/RUNBOOK.md).
 
 ## Connect a language model
 
