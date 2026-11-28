@@ -7,7 +7,7 @@ from typing import Any
 from urllib.parse import urlparse
 
 from .config import Settings
-from .conversation import المحادثةEngine
+from .conversation import ConversationEngine
 from .core import CognitiveCore
 from .identity import IdentityModel
 from .memory import MemoryStore
