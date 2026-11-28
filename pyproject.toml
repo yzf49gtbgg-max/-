@@ -4,10 +4,13 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "project-ego"
-version = "0.1.0"
+version = "0.2.0"
 description = "An experimental autonomous AI cognitive architecture"
 requires-python = ">=3.11"
 dependencies = []
+
+[project.scripts]
+ego = "ego.cli:main"
 
 [project.optional-dependencies]
 dev = ["pytest>=8.0"]
