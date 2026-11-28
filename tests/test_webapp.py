@@ -10,7 +10,7 @@ import pytest
 from ego.core import CognitiveCore
 from ego.memory import MemoryStore
 from ego.providers.mock import MockLanguageModel
-from ego.webapp import EgoService, make_handler
+from ego.webapp import EgoService, make_handler, serve
 
 
 def test_service_persists_observations_goals_and_identity(tmp_path: Path):
@@ -37,6 +37,8 @@ def test_web_api_requires_token(tmp_path: Path):
         with pytest.raises(HTTPError) as error:
             urlopen(base + "/api/state")
         assert error.value.code == 401
+        health = urlopen(base + "/healthz")
+        assert health.status == 200
         request = Request(base + "/api/state", headers={"Authorization": "Bearer secret"})
         with urlopen(request) as response:
             assert response.status == 200
@@ -51,3 +53,10 @@ def test_identity_rejects_unknown_fields(tmp_path: Path):
     service = EgoService(CognitiveCore(MemoryStore(tmp_path / "identity.sqlite3")))
     with pytest.raises(ValueError):
         service.set_identity("password", "not allowed")
+
+
+def test_remote_server_rejects_short_token(monkeypatch, tmp_path: Path):
+    monkeypatch.setenv("EGO_WEB_TOKEN", "too-short")
+    monkeypatch.setenv("EGO_DATA_ROOT", str(tmp_path))
+    with pytest.raises(RuntimeError, match="at least 32 characters"):
+        serve("0.0.0.0", 0)
