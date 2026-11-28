@@ -6,6 +6,7 @@ import sqlite3
 from pathlib import Path
 from typing import Any
 
+from .config import Settings
 from .models import Event, Goal
 
 
@@ -14,9 +15,7 @@ class MemoryStore:
 
     def __init__(self, path: str | Path | None = None) -> None:
         if path is None:
-            root = Path(os.environ.get("EGO_DATA_DIR", ".ego"))
-            root.mkdir(parents=True, exist_ok=True)
-            path = root / "ego.sqlite3"
+            path = Settings.from_env().database_path
         self.path = str(path)
         if self.path != ":memory:":
             Path(self.path).parent.mkdir(parents=True, exist_ok=True)
@@ -70,7 +69,7 @@ class MemoryStore:
 
     def process_pending_events(self, limit: int = 20) -> tuple[int, int]:
         """Create notes once per eligible event; return (processed, notes_created)."""
-        eligible = ("observation", "reflection", "user_message")
+        eligible = ("observation", "reflection", "user_message", "assistant_message")
         placeholders = ",".join("?" for _ in eligible)
         with self._connect() as db:
             rows = db.execute(
