@@ -20,22 +20,14 @@ class CognitiveCore:
     def process_cycle(self, event_limit: int = 20) -> CycleReport:
         if not 1 <= event_limit <= 100:
             raise ValueError("event_limit must be between 1 and 100.")
-        events = self.memory.recent_events(event_limit)
-        notes_created = 0
-
-        for event in events:
-            if event["kind"] in {"observation", "reflection", "user_message"}:
-                note = f"[{event['kind']}] {event['content']}"
-                self.memory.add_note(note, event["id"])
-                notes_created += 1
-
+        processed, notes_created = self.memory.process_pending_events(event_limit)
         summary = (
-            f"Reviewed {len(events)} recent event(s); "
+            f"Processed {processed} new eligible event(s); "
             f"created {notes_created} memory note(s)."
         )
         return CycleReport(
             cycle_id=str(uuid.uuid4()),
-            events_processed=len(events),
+            events_processed=processed,
             notes_created=notes_created,
             goals_proposed=0,
             summary=summary,
