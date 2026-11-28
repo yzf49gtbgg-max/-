@@ -17,6 +17,29 @@ def test_event_is_persisted_and_processed(tmp_path):
     assert "A new idea." in core.memory.list_notes()[0]["content"]
 
 
+def test_processed_event_is_not_duplicated(tmp_path):
+    core = make_core(tmp_path)
+    core.perceive(Event(kind="user_message", content="Remember this once."))
+    first = core.process_cycle()
+    second = core.process_cycle()
+    assert first.notes_created == 1
+    assert second.events_processed == 0
+    assert second.notes_created == 0
+    assert len(core.memory.list_notes()) == 1
+
+
+def test_event_limit_processes_oldest_pending_events_first(tmp_path):
+    core = make_core(tmp_path)
+    core.perceive(Event(kind="observation", content="First"))
+    core.perceive(Event(kind="observation", content="Second"))
+    report = core.process_cycle(event_limit=1)
+    assert report.events_processed == 1
+    assert len(core.memory.list_notes()) == 1
+    next_report = core.process_cycle(event_limit=1)
+    assert next_report.events_processed == 1
+    assert len(core.memory.list_notes()) == 2
+
+
 def test_identity_starts_undecided(tmp_path):
     core = make_core(tmp_path)
     assert core.self_model() == {}
