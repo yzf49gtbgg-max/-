@@ -62,3 +62,14 @@ EGO_WEB_TOKEN=<long-random-secret> ego serve --host 0.0.0.0 --port 8765
 ```
 
 Enter that token in the web page. Expose the server only behind HTTPS at the hosting proxy and keep the token private. PRIVATE and PUBLIC continue to use separate database paths. This server is not an iOS app and is not hosted by this repository.
+
+
+## Deploy a temporary mobile demo on Render
+
+1. Sign in to Render and choose **New → Web Service**.
+2. Choose **Public Git Repository** and enter `https://github.com/yzf49gtbgg-max/-`.
+3. Apply the configuration from `render.yaml` and select the **Free** plan.
+4. In the service Environment page, reveal the generated `EGO_WEB_TOKEN` and copy it privately.
+5. Open the generated `onrender.com` URL on the iPhone and enter that token in the access field.
+
+**Important data warning:** Render's free web service has an ephemeral filesystem. Its local SQLite database can be lost when the service sleeps, restarts, or redeploys. Use this deployment only to test the interface. Do not put important private memories into it. A persistent database integration is required before treating this as the permanent PRIVATE instance. Free services also sleep after 15 minutes without incoming traffic and may take about a minute to wake.
